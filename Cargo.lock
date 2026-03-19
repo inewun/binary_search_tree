@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "bynary_search_tree"
+name = "binary_search_tree"
 version = "0.1.0"

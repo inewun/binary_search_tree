@@ -1,4 +1,4 @@
-use bynary_search_tree::bst::BST;
+use binary_search_tree::bst::BST;
 
 #[test]
 fn test_new_tree_is_empty() {

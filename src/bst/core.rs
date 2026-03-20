@@ -13,17 +13,21 @@ impl<T: Ord> BST<T> {
         match link {
             Some(node) => {
                 if node.value >= value {
-                    Self::insert_node(&mut node.left, value)
+                    Self::insert_node(&mut node.left, value);
                 } else {
                     Self::insert_node(&mut node.right, value);
                 }
+
+                Self::update_height(link);
+                Self::balance(link);
             }
             None => {
                 *link = Some(Box::new(Node {
+                    height: 1,
                     value,
                     left: None,
                     right: None,
-                }))
+                }));
             }
         }
     }
@@ -66,6 +70,9 @@ impl<T: Ord> BST<T> {
                     node.value = Self::remove_max_node(&mut node.left);
                 }
             }
+
+            Self::update_height(link);
+            Self::balance(link);
         }
     }
 
@@ -107,23 +114,15 @@ impl<T: Ord> BST<T> {
         let node = link.as_mut().unwrap();
 
         if node.right.is_some() {
-            Self::remove_max_node(&mut node.right);
+            let value = Self::remove_max_node(&mut node.right);
+            Self::update_height(link);
+            Self::balance(link);
+            return value;
         }
 
         let mut boxed_node = link.take().unwrap();
         *link = boxed_node.left.take();
         boxed_node.value
-    }
-
-    pub fn height(&self) -> usize {
-        Self::height_node(&self.root)
-    }
-
-    fn height_node(link: &Link<T>) -> usize {
-        match link {
-            Some(node) => 1 + Self::height_node(&node.left).max(Self::height_node(&node.right)),
-            None => 0,
-        }
     }
 
     pub fn find<'a>(&'a self, value: &'a T) -> Option<&'a T> {
